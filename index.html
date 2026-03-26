@@ -1,0 +1,357 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic Toon Hub - Cartoon Playlist Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            color: #b0b0b0;
+        }
+
+        /* Search Bar */
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            padding: 0 1rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .search-box::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* Grid Container */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem;
+        }
+
+        /* Card Styling */
+        .cartoon-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cartoon-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .cartoon-card:hover::before {
+            left: 100%;
+        }
+
+        .cartoon-card:hover {
+            transform: translateY(-15px) scale(1.05);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #ffd700;
+            box-shadow: 0 25px 50px rgba(255, 215, 0, 0.2);
+        }
+
+        .poster {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .cartoon-card:hover .poster {
+            transform: scale(1.05);
+        }
+
+        .cartoon-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ffffff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .watch-btn {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #1a1a2e;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .watch-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.6);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.7;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.5rem;
+                padding: 0 0.5rem 2rem;
+            }
+
+            .header {
+                padding: 1.5rem 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+            }
+
+            .cartoon-card {
+                margin: 0 0.5rem;
+            }
+        }
+
+        /* Animation for cards */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cartoon-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .cartoon-card:nth-child(odd) { animation-delay: 0.1s; }
+        .cartoon-card:nth-child(even) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🎬 Classic Toon Hub</h1>
+        <p>Relive your childhood with the best cartoon playlists!</p>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchInput" placeholder="Search for your favorite cartoons... (e.g., Tom & Jerry, Ben 10)">
+    </div>
+
+    <!-- Grid Container -->
+    <div class="grid-container" id="cartoonGrid">
+        <!-- Cards will be populated by JavaScript -->
+    </div>
+
+    <script>
+        // Cartoon data with YouTube playlist links
+        const cartoons = [
+            {
+                name: "Tom & Jerry",
+                image: "image/tom and jerry.jfif",
+                playlist: "https://youtube.com/playlist?list=PLZs0gQed9tMQcnKBoXtgJW7mq_LNtfB9g&si=cE0cT-_RymFaBNpz"
+            },
+            {
+                name: "Ben 10 classic",
+                image: "image/ben 10.jfif",
+                playlist: "https://youtube.com/playlist?list=PLC2E172047AC41EE6&si=ALqgTho_ZPNd8GUz"
+            },
+            {
+                name: "Popeye",
+                image: "image/the popeye show.jfif",
+                playlist: "https://youtu.be/nSdz5ln2rME?si=k6l21lLFkGAMmb33"
+            },
+            {
+                name: "Looney Tunes",
+                image: "image/looney tunes.jfif",
+                playlist: "https://youtube.com/playlist?list=PLOGiHyjPaHn9e6yAV0Sq6iSeG6mpjs0ld&si=aMyP9I8nHKGLcgak"
+            },
+            {
+                name: "Scooby-Doo",
+                image: "image/scooby doo.jfif",
+                playlist: "https://youtube.com/playlist?list=PLMp321X-FXg2G6zH0LBGO_aLNOz3SE7ZQ&si=6RCiKexeoej4dPGq"
+            },
+            {
+                name: "SpongeBob",
+                image: "image/spongebob.jfif",
+                playlist: "https://youtu.be/iDchyEK-l5Q?si=5RhBdWbyDW4I4P-q"
+            },
+            {
+                name: "Powerpuff Girls",
+                image: "image/the powerpuff girls.jfif",
+                playlist: "https://youtube.com/playlist?list=PLJuI8TslmruAMjD6EtP3SQRphSkhH_IzJ&si=BDn58ngp_IQjTSMm"
+            },
+            {
+                name: "Dexter's Lab",
+                image: "image/dexter's laboratory.jfif",
+                playlist: "https://youtube.com/playlist?list=PLWsiU7fZPnBErXr-M8oYr3pDhQ5j9euyr&si=nMG6ZLST3JlCGJl1"
+            },
+            {
+                name: "Johnny Bravo",
+                image: "image/johney bravo.jfif",
+                playlist: "https://youtube.com/playlist?list=PLLhOnau-tupT2INMqqj0IgL3kkrHXsW64&si=4ZzpczEhk8FLIpee"
+            },
+            {
+                name: "Courage the Cowardly Dog",
+                image: "image/courage the cowardly dog.jfif",
+                playlist: "https://youtube.com/playlist?list=PLiz2R-QaHSOt58OUAucix0rxJ2OR9-ssc&si=7rMfedK-7mT3ePLL"
+            },
+            {
+                name: "The Flintstones",
+                image: "image/the flinstones.jfif",
+                playlist: "https://youtube.com/playlist?list=PL0VMjbFxhKinlVDWYRL8GxwgNV5qsL5y-&si=8nfO3y21Om6qVGgW"
+            },
+            {
+                name: "DuckTales",
+                image: "image/ducktales.jfif",
+                playlist: "https://youtube.com/playlist?list=PLmmcE32REy4Y24ZmauPjc2VdfdpSzTF7H&si=e9ZqhCazzoYhc7ZH"
+            }
+        ];
+
+        // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const cartoonGrid = document.getElementById('cartoonGrid');
+
+        // Function to create card HTML
+        function createCard(cartoon) {
+            return `
+                <div class="cartoon-card" data-name="${cartoon.name.toLowerCase()}">
+                    <img src="${cartoon.image}" alt="${cartoon.name}" class="poster">
+                    <h3 class="cartoon-title">${cartoon.name}</h3>
+                    <button class="watch-btn" onclick="window.open('${cartoon.playlist}', '_blank')">
+                        🎥 Watch Now
+                    </button>
+                </div>
+            `;
+        }
+
+        // Function to render cartoons
+        function renderCartoons(cartoonList) {
+            cartoonGrid.innerHTML = cartoonList.map(createCard).join('');
+            
+            if (cartoonList.length === 0) {
+                cartoonGrid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>🔍 No cartoons found!</h3>
+                        <p>Try searching for something else...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initial render
+        renderCartoons(cartoons);
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const filteredCartoons = cartoons.filter(cartoon => 
+                cartoon.name.toLowerCase().includes(searchTerm)
+            );
+            renderCartoons(filteredCartoons);
+        });
+
+        // Add some sparkle effect on load
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
